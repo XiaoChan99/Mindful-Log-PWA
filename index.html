@@ -1,0 +1,1434 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mindful Log — PWA</title>
+
+  <!-- Basic PWA manifest link -->
+  <link rel="manifest" href="manifest.json" id="manifest-link">
+
+  <!-- Improved styling with C1E899 color palette -->
+  <style>
+    :root {
+      --bg: #f7fafc;
+      --card: #fff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #c1e899; /* Updated to C1E899 color */
+      --radius: 12px;
+      --glass: rgba(255,255,255,0.6);
+      --shadow: 0 4px 12px rgba(0,0,0,0.05);
+      --transition: all 0.2s ease;
+    }
+    
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --card: #071023;
+      --text: #e6eef8;
+      --muted: #9fb0d4;
+      --accent: #c1e899; /* Updated to C1E899 color */
+      --glass: rgba(255,255,255,0.04);
+      --shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    
+    [data-theme="zen"] {
+      --bg: #f0efe6;
+      --card: #fffdf6;
+      --text: #12332b;
+      --muted: #556b61;
+      --accent: #c1e899; /* Updated to C1E899 color */
+      --glass: rgba(255,255,255,0.8);
+    }
+    
+    [data-theme="blue"] {
+      --bg: #eef2ff;
+      --card: #ffffff;
+      --text: #07203b;
+      --muted: #4b5563;
+      --accent: #c1e899; /* Updated to C1E899 color */
+      --glass: rgba(255,255,255,0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+    }
+    
+    body {
+      background: linear-gradient(180deg, var(--bg), #ffffff);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+    }
+    
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(0,0,0,0.02);
+      transition: var(--transition);
+    }
+    
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #a3d977); /* Updated to match C1E899 */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2d3748;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(32,41,96,0.08);
+    }
+    
+    .title {
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+    
+    main {
+      display: flex;
+      gap: 16px;
+      padding: 16px;
+      flex: 1;
+      align-items: flex-start;
+      transition: var(--transition);
+    }
+    
+    .left, .right {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+    
+    .left {
+      flex: 1;
+      min-width: 280px;
+    }
+    
+    .right {
+      width: 340px;
+    }
+    
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid rgba(0,0,0,0.08);
+      resize: vertical;
+      font-size: 15px;
+      background: transparent;
+      color: var(--text);
+      transition: var(--transition);
+      font-family: inherit;
+      line-height: 1.6;
+    }
+    
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(193, 232, 153, 0.3); /* Updated to match C1E899 */
+    }
+    
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    
+    .habit {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: var(--glass);
+      border: 1px solid rgba(0,0,0,0.03);
+      transition: var(--transition);
+    }
+    
+    .habit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+    
+    .habit .left {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+    
+    .chip {
+      background: rgba(0,0,0,0.06);
+      padding: 6px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    
+    .save-indicator {
+      font-size: 13px;
+      color: var(--muted);
+      min-width: 80px;
+      text-align: right;
+    }
+    
+    button {
+      cursor: pointer;
+      border: 0;
+      background: var(--accent);
+      color: #2d3748; /* Darker text for better contrast with C1E899 */
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    
+    button:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+    
+    .ghost {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(193, 232, 153, 0.3); /* Updated to match C1E899 */
+    }
+    
+    .ghost:hover {
+      background: rgba(193, 232, 153, 0.1); /* Updated to match C1E899 */
+    }
+    
+    nav {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    
+    footer {
+      padding: 12px 16px;
+      background: transparent;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: auto;
+    }
+
+    /* Modal & toasts */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+    
+    .modal {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 560px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.18);
+      transition: var(--transition);
+    }
+    
+    .toast {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 22px;
+      background: #111;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      z-index: 1200;
+      display: none;
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 2.4s;
+    }
+    
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 20px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    
+    @keyframes toastOut {
+      from { opacity: 1; transform: translate(-50%, 0); }
+      to { opacity: 0; transform: translate(-50%, 20px); }
+    }
+    
+    .install-btn {
+      background: transparent;
+      border: 1px solid rgba(193, 232, 153, 0.3); /* Updated to match C1E899 */
+      color: var(--accent);
+      padding: 8px;
+      border-radius: 8px;
+    }
+    
+    .nav {
+      display: flex;
+      gap: 12px;
+    }
+    
+    .nav button {
+      background: transparent;
+      border: 0;
+      padding: 8px;
+      border-radius: 8px;
+      color: var(--muted);
+      transition: var(--transition);
+    }
+    
+    .nav button:hover {
+      background: rgba(0,0,0,0.05);
+    }
+    
+    .active {
+      box-shadow: inset 0 -3px 0 var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    
+    .theme-card {
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px dashed rgba(0,0,0,0.04);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    
+    .theme-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .locked {
+      opacity: 0.7;
+      position: relative;
+    }
+    
+    .locked::after {
+      content: "🔒";
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      font-size: 10px;
+    }
+    
+    .streak {
+      background: linear-gradient(90deg, #fff, #f3f4f6);
+      padding: 6px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    
+    input[type="text"], input[type="email"], textarea.form {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,0,0,0.08);
+      font-family: inherit;
+      transition: var(--transition);
+    }
+    
+    input[type="text"]:focus, input[type="email"]:focus, textarea.form:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(193, 232, 153, 0.3); /* Updated to match C1E899 */
+    }
+    
+    .small {
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    
+    .danger {
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+    
+    .danger:hover {
+      background: #fecaca;
+    }
+    
+    .muted-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+    
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    
+    h2, h3, h4 {
+      margin-top: 0;
+      color: var(--text);
+    }
+    
+    /* Developer images */
+    .developer {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--glass);
+    }
+    
+    .developer-img {
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      flex-shrink: 0;
+    }
+    
+    .developer-info {
+      flex: 1;
+    }
+    
+    .developer-name {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+      main {
+        flex-direction: column;
+      }
+      
+      .right {
+        width: 100%;
+      }
+      
+      .nav {
+        gap: 4px;
+      }
+      
+      .nav button {
+        padding: 6px;
+      }
+      
+      header {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      
+      .theme-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .topline {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      
+      .developer {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    /* Calendar view */
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 16px;
+    }
+    
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: var(--glass);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+    
+    .calendar-day.has-entry::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    
+    .calendar-day:hover {
+      background: var(--accent);
+      color: #2d3748;
+    }
+    
+    .calendar-day.today {
+      outline: 2px solid var(--accent);
+    }
+    
+    .calendar-header {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .calendar-day-name {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px;
+    }
+  </style>
+</head>
+<body data-theme="default">
+
+  <header>
+    <div class="brand">
+      <div class="logo">ML
+        <a href="index.html"></a>
+      </div>
+      <div>
+        <div class="title">Mindful Log</div>
+        <div class="muted" id="currentDate">—</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="install-btn" id="installBtn" title="Install as app" style="display:none">⬇️ Install</button>
+      <nav class="nav" aria-label="main nav">
+        <button id="nav-home" class="active">🏠</button>
+        <button id="nav-calendar">📅</button>
+        <button id="nav-settings">⚙️</button>
+        <button id="nav-about">ℹ️</button>
+        <button id="nav-contact">✉️</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- MAIN APP VIEW -->
+    <section class="left" id="view-home" aria-live="polite">
+      <div class="topline">
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="muted" id="todayLabel">Today</div>
+          <div class="muted" id="dayOfWeek"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="save-indicator" id="saveIndicator">Saved</div>
+          <button class="ghost small" id="prevDay">◀ Prev</button>
+          <button class="ghost small" id="nextDay">Next ▶</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <textarea id="journalArea" placeholder="Write about your day — automatic saving." aria-label="Daily journal"></textarea>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
+        <div class="muted">Quick actions</div>
+        <button id="addEntryBtn" class="small ghost">New Day</button>
+        <button id="backupBtn" class="small">Backup</button>
+        <button id="exportTxtBtn" class="small">Export TXT</button>
+        <button id="exportPdfBtn" class="small">Export PDF (Premium)</button>
+      </div>
+
+      <div style="margin-top:16px">
+        <h3 style="margin:6px 0">Journal Archive</h3>
+        <div id="archiveList" class="muted">No entries yet — your entries will appear here.</div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Habit Tracker -->
+    <aside class="right" id="view-habits">
+      <div class="topline">
+        <h3 style="margin:0">Habits</h3>
+        <div class="muted small">Track consistency</div>
+      </div>
+
+      <div id="habitsList"></div>
+
+      <div style="margin-top:16px">
+        <input id="newHabitInput" placeholder="Add new habit (e.g., Exercise)" type="text" />
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button id="addHabitBtn" class="small">Add</button>
+          <button id="manageHabitsBtn" class="small ghost">Manage</button>
+        </div>
+      </div>
+
+      <div style="margin-top:24px">
+        <h4 style="margin:6px 0">Premium</h4>
+        <div class="muted small">Unlock extra themes & PDF export with a one-time purchase.</div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button id="buyDarkBtn" class="small">Buy Dark Theme</button>
+          <button id="buyAllBtn" class="small">Buy Full Pack</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CALENDAR VIEW -->
+    <section id="view-calendar" style="display:none;width:100%;">
+      <div style="max-width:900px;margin:0 auto;background:var(--card);padding:20px;border-radius:12px;">
+        <div class="calendar-header">
+          <h3 style="margin:0">Calendar View</h3>
+          <div style="display:flex;gap:8px">
+            <button id="prevMonth" class="small ghost">◀</button>
+            <button id="nextMonth" class="small ghost">▶</button>
+          </div>
+        </div>
+        <div id="calendarContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SETTINGS VIEW -->
+  <section id="view-settings" style="display:none;padding:16px;">
+    <div style="max-width:900px;margin:0 auto;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+      <div style="flex:1;background:var(--card);padding:20px;border-radius:12px;min-width:300px;">
+        <h3>Manage Habits</h3>
+        <div id="manageHabitsArea"></div>
+      </div>
+      <div style="width:360px;background:var(--card);padding:20px;border-radius:12px;min-width:300px;">
+        <h3>Themes</h3>
+        <div class="theme-grid" id="themesGrid">
+          <!-- theme cards injected -->
+        </div>
+
+        <h3 style="margin-top:20px">Export & Data</h3>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button id="exportTxtBtn2" class="small">Export .TXT</button>
+          <button id="exportPdfBtn2" class="small">Export PDF (Premium)</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <button id="backupBtn2" class="small ghost">Backup Data (JSON)</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <button id="clearDataBtn" class="small danger">Clear All Data</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="view-about" style="display:none;padding:16px;">
+    <div style="max-width:800px;margin:0 auto">
+      <h2>About Mindful Log</h2>
+      <p class="muted">Mindful Log is built for you. We believe in simplicity, privacy, and your personal growth. This app runs entirely in your browser—your data never leaves your device unless you choose to export it.</p>
+
+      <h3>Developers</h3>
+      
+      <div class="developer">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23e6eef8'/%3E%3Ctext x='50%25' y='50%25' font-size='60' text-anchor='middle' alignment-baseline='middle' fill='%230f172a' font-family='Arial, sans-serif'%3EJD%3C/text%3E%3C/svg%3E" alt="Matthew Delfin" class="developer-img">
+        <div class="developer-info">
+          <div class="developer-name">JD - Matthew Delfin</div>
+          <div class="muted">Full-stack developer passionate about mental wellbeing tools. Jane has over 8 years of experience building applications that prioritize user privacy and experience.</div>
+        </div>
+      </div>
+
+      <div class="developer">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23fff0f6'/%3E%3Ctext x='50%25' y='50%25' font-size='60' text-anchor='middle' alignment-baseline='middle' fill='%230f172a' font-family='Arial, sans-serif'%3EJS%3C/text%3E%3C/svg%3E" alt="Christian Abregana" class="developer-img">
+        <div class="developer-info">
+          <div class="developer-name">JS - Christian Abregana</div>
+          <div class="muted">UI/UX designer focused on minimal and calm interfaces. John specializes in creating digital experiences that reduce cognitive load and promote mindfulness.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="view-contact" style="display:none;padding:16px;">
+    <div style="max-width:700px;margin:0 auto;background:var(--card);padding:20px;border-radius:12px">
+      <h3>Get in Touch</h3>
+      <p class="muted">We'd love to hear feedback, bug reports, or suggestions for new features.</p>
+      <!-- Example form — to wire up, replace the form action with your Formspree / Netlify Forms endpoint -->
+      <form id="contactForm" onsubmit="event.preventDefault(); alert('This demo does not submit — replace with Formspree or Netlify Forms action.');">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="contactName" placeholder="Your name" type="text" required style="flex:1;min-width:200px" />
+          <input id="contactEmail" placeholder="Your email" type="email" required style="flex:1;min-width:200px" />
+        </div>
+        <div style="margin-top:12px">
+          <textarea id="contactMessage" placeholder="Message" class="form" rows="5"></textarea>
+        </div>
+        <div style="margin-top:12px">
+          <button type="submit" class="small">Send</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Modal & toasts -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalContent" role="dialog" aria-modal="true"></div>
+  </div>
+  <div class="toast" id="toast">App is ready for offline use. Data is saved to this device.</div>
+
+  <footer>Mindful Log • Private by design • Works offline • Local storage only</footer>
+
+  <!-- Service Worker registration & app logic -->
+  <script>
+    /*** ---- Simple manifest generation (single-file) ---- ***/
+    (function(){
+      const manifest = {
+        name: "Mindful Log",
+        short_name: "MindfulLog",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#ffffff",
+        theme_color: "#c1e899", // Updated to match C1E899
+        icons: [
+          {src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Crect width='100%25' height='100%25' fill='%23c1e899' rx='32'/%3E%3Ctext x='50%25' y='50%25' font-size='72' text-anchor='middle' alignment-baseline='central' fill='%232d3748' font-family='sans-serif'%3EML%3C/text%3E%3C/svg%3E", sizes:"192x192", type:"image/svg+xml" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      document.getElementById('manifest-link').setAttribute('href', url);
+    })();
+
+    /*** ---- Storage helpers ---- ***/
+    const STORAGE_KEY = 'mindfullog:v1';
+    const PURCHASE_KEY = 'mindfullog:licenses';
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return getDefaultState();
+        return JSON.parse(raw);
+      }catch(e){ console.error('loadState', e); return getDefaultState(); }
+    }
+    function saveState(){
+      try{
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }catch(e){ console.error('saveState', e); }
+    }
+
+    function getDefaultState(){
+      const today = isoDate(new Date());
+      return {
+        entries: {
+          // date -> {text, habits: {habitId: boolean}, updatedAt}
+          // example: "2025-09-18": { text: "...", habits: { h1: true}, updatedAt: 1695033600000}
+        },
+        habits: [
+          {id: 'h-ex', name:'Exercise', color:'#c1e899'}, // Updated to match C1E899
+          {id: 'h-read', name:'Read 10 pages', color:'#c1e899'}, // Updated to match C1E899
+          {id: 'h-med', name:'Meditate', color:'#c1e899'} // Updated to match C1E899
+        ],
+        createdAt: Date.now(),
+        theme: 'default'  // 'default' | 'dark' | 'zen' | 'blue'
+      };
+    }
+
+    /*** ---- Utility functions ---- ***/
+    function isoDate(d){ const z = new Date(d); return z.toISOString().slice(0,10); }
+    function asDisplayDate(iso){ const d = new Date(iso); return d.toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'}); }
+    function toast(msg, t=2400){ 
+      const el = document.getElementById('toast'); 
+      el.textContent = msg; 
+      el.style.display = 'block'; 
+      setTimeout(() => {
+        el.style.display = 'none';
+      }, t);
+    }
+
+    /*** ---- App state ---- ***/
+    let state = loadState();
+    let licenses = JSON.parse(localStorage.getItem(PURCHASE_KEY) || '[]'); // e.g. ['theme:dark','export:pdf','all']
+    let currentDate = isoDate(new Date());
+    let saveTimer = null;
+    let calendarDate = new Date(); // For calendar view
+
+    /*** ---- DOM references ----*/
+    const journalArea = document.getElementById('journalArea');
+    const saveIndicator = document.getElementById('saveIndicator');
+    const currentDateLabel = document.getElementById('currentDate');
+    const todayLabel = document.getElementById('todayLabel');
+    const dayOfWeek = document.getElementById('dayOfWeek');
+    const archiveList = document.getElementById('archiveList');
+    const habitsList = document.getElementById('habitsList');
+
+    /******** INIT ********/
+    function init(){
+      // set date displays
+      currentDateLabel.textContent = new Date().toLocaleDateString();
+      updateTodayLabel();
+      populateArchive();
+      applyTheme(state.theme);
+
+      // Load today's entry
+      loadEntry(currentDate);
+
+      // Show toast about offline & storage
+      setTimeout(() => toast('App is ready for offline use. Data is saved to this device.'), 700);
+
+      // Wire events
+      journalArea.addEventListener('input', onJournalInput);
+      document.getElementById('prevDay').addEventListener('click', () => navigateDay(-1));
+      document.getElementById('nextDay').addEventListener('click', () => navigateDay(1));
+      document.getElementById('addEntryBtn').addEventListener('click', createNewDay);
+      document.getElementById('backupBtn').addEventListener('click', backupData);
+      document.getElementById('exportTxtBtn').addEventListener('click', exportTxt);
+      document.getElementById('exportPdfBtn').addEventListener('click', exportPdf);
+      document.getElementById('exportTxtBtn2').addEventListener('click', exportTxt);
+      document.getElementById('exportPdfBtn2').addEventListener('click', exportPdf);
+      document.getElementById('addHabitBtn').addEventListener('click', addHabitFromInput);
+      document.getElementById('newHabitInput').addEventListener('keyup', (e) => { if(e.key === 'Enter') addHabitFromInput(); });
+      document.getElementById('manageHabitsBtn').addEventListener('click', openManageHabits);
+      document.getElementById('manageHabitsArea').addEventListener('click', manageHabitsAreaHandler);
+      document.getElementById('themesGrid').addEventListener('click', themeGridHandler);
+
+      document.getElementById('buyDarkBtn').addEventListener('click', () => openPurchaseModal('theme:dark'));
+      document.getElementById('buyAllBtn').addEventListener('click', () => openPurchaseModal('all'));
+
+      document.getElementById('backupBtn2').addEventListener('click', backupData);
+      document.getElementById('clearDataBtn').addEventListener('click', clearAllData);
+
+      // Calendar navigation
+      document.getElementById('prevMonth').addEventListener('click', () => navigateMonth(-1));
+      document.getElementById('nextMonth').addEventListener('click', () => navigateMonth(1));
+
+      // Nav
+      document.getElementById('nav-home').addEventListener('click', () => showView('home'));
+      document.getElementById('nav-calendar').addEventListener('click', () => showView('calendar'));
+      document.getElementById('nav-settings').addEventListener('click', () => showView('settings'));
+      document.getElementById('nav-about').addEventListener('click', () => showView('about'));
+      document.getElementById('nav-contact').addEventListener('click', () => showView('contact'));
+
+      // Contact form demo
+      document.getElementById('contactForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        // For real usage: set form action to Formspree / Netlify endpoint and remove JS handler
+        alert('Demo form — to enable real submissions, connect to Formspree or Netlify Forms.');
+      });
+
+      // Install prompt handling
+      setupInstallPrompt();
+
+      // Render habits
+      renderHabits();
+
+      // Themes
+      renderThemesGrid();
+
+      // Archive live update
+      renderArchiveList();
+
+      // Calendar
+      renderCalendar();
+    }
+
+    /*** ---- Journal autosave ---- */
+    function onJournalInput(){
+      indicateSaving();
+      // debounce saving
+      if(saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        const text = journalArea.value;
+        setEntry(currentDate, { text, updatedAt: Date.now(), habits: state.entries[currentDate]?.habits || {} });
+        indicateSaved();
+      }, 700);
+    }
+
+    function indicateSaving(){ document.getElementById('saveIndicator').textContent='Saving...'; }
+    function indicateSaved(){ document.getElementById('saveIndicator').textContent='Saved'; }
+
+    /*** ---- Entries storage ---- */
+    function loadEntry(dateIso){
+      currentDate = dateIso;
+      updateTodayLabel();
+      const entry = (state.entries && state.entries[dateIso]) || { text: '', habits: {} };
+      journalArea.value = entry.text || '';
+      // load habit checkboxes for that date
+      renderHabits(); // re-render to update checked states
+      indicateSaved();
+    }
+
+    function setEntry(dateIso, payload){
+      state.entries = state.entries || {};
+      state.entries[dateIso] = Object.assign({}, state.entries[dateIso] || {}, payload);
+      state.entries[dateIso].updatedAt = payload.updatedAt || Date.now();
+      saveState();
+      renderArchiveList();
+    }
+
+    function navigateDay(offset){
+      const d = new Date(currentDate);
+      d.setDate(d.getDate() + offset);
+      const iso = isoDate(d);
+      loadEntry(iso);
+    }
+
+    function createNewDay(){
+      const d = new Date();
+      const iso = isoDate(d);
+      if(!state.entries[iso]) setEntry(iso, {text:'', updatedAt: Date.now(), habits:{}});
+      loadEntry(iso);
+      toast('New day ready');
+    }
+
+      function updateTodayLabel(){
+      const todayIso = isoDate(new Date());
+      todayLabel.textContent = (currentDate === todayIso) ? 'Today' : asDisplayDate(currentDate);
+      
+      const d = new Date(currentDate);
+      dayOfWeek.textContent = d.toLocaleDateString(undefined, {weekday: 'long'});
+    }
+
+    /*** ---- Archive & entries list ---- */
+    function populateArchive(){
+      renderArchiveList();
+    }
+
+    function renderArchiveList(){
+      if (!state.entries || Object.keys(state.entries).length === 0) {
+        archiveList.innerHTML = '<div class="muted">No entries yet — your entries will appear here.</div>';
+        return;
+      }
+      
+      const sortedDates = Object.keys(state.entries)
+        .sort((a, b) => new Date(b) - new Date(a));
+      
+      archiveList.innerHTML = sortedDates.map(date => {
+        const entry = state.entries[date];
+        const displayDate = asDisplayDate(date);
+        const isToday = date === isoDate(new Date());
+        const wordCount = entry.text ? entry.text.trim().split(/\s+/).length : 0;
+        
+        return `
+          <div class="habit" onclick="loadEntry('${date}')">
+            <div class="left">
+              <div>${isToday ? '📝' : '📄'}</div>
+              <div>
+                <div>${displayDate}</div>
+                <div class="muted">${wordCount} words</div>
+              </div>
+            </div>
+            <div class="muted">${new Date(entry.updatedAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /*** ---- Habits ---- */
+    function renderHabits(){
+      if (!habitsList) return;
+      
+      habitsList.innerHTML = state.habits.map(habit => {
+        const isChecked = state.entries[currentDate]?.habits?.[habit.id] || false;
+        
+        return `
+          <div class="habit">
+            <div class="left">
+              <input type="checkbox" id="habit-${habit.id}" ${isChecked ? 'checked' : ''} 
+                     onchange="toggleHabit('${habit.id}', this.checked)" />
+              <label for="habit-${habit.id}">${habit.name}</label>
+            </div>
+            <div class="chip" style="background:${habit.color}20;color:${habit.color}">Daily</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleHabit(habitId, checked){
+      const habits = state.entries[currentDate]?.habits || {};
+      habits[habitId] = checked;
+      setEntry(currentDate, {habits, updatedAt: Date.now()});
+      indicateSaved();
+    }
+
+    function addHabitFromInput(){
+      const input = document.getElementById('newHabitInput');
+      const name = input.value.trim();
+      
+      if (!name) {
+        toast('Please enter a habit name');
+        return;
+      }
+      
+      const newHabit = {
+        id: 'h-' + Date.now(),
+        name,
+        color: '#c1e899' // Using our accent color
+      };
+      
+      state.habits.push(newHabit);
+      saveState();
+      renderHabits();
+      input.value = '';
+      toast('Habit added');
+    }
+
+    function openManageHabits(){
+      const modal = document.getElementById('modalContent');
+      modal.innerHTML = `
+        <h3 style="margin-top:0">Manage Habits</h3>
+        <div id="manageHabitsList">
+          ${state.habits.map(habit => `
+            <div class="habit" data-id="${habit.id}">
+              <div class="left">
+                <input type="text" value="${habit.name}" class="habit-name-input" />
+              </div>
+              <button class="small danger" onclick="removeHabit('${habit.id}')">Remove</button>
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top:16px">
+          <button onclick="closeModal()" class="small ghost">Close</button>
+          <button onclick="saveHabitChanges()" class="small">Save Changes</button>
+        </div>
+      `;
+      
+      openModal();
+    }
+
+    function manageHabitsAreaHandler(e){
+      // Handle habit management in settings view
+      if (e.target.classList.contains('remove-habit')) {
+        const habitId = e.target.closest('.habit').dataset.id;
+        removeHabit(habitId);
+      }
+    }
+
+    function removeHabit(habitId){
+      state.habits = state.habits.filter(h => h.id !== habitId);
+      
+      // Also remove from all entries
+      Object.keys(state.entries).forEach(date => {
+        if (state.entries[date].habits && state.entries[date].habits[habitId]) {
+          delete state.entries[date].habits[habitId];
+        }
+      });
+      
+      saveState();
+      renderHabits();
+      
+      // Refresh the manage habits UI
+      if (document.getElementById('view-settings').style.display !== 'none') {
+        renderManageHabitsArea();
+      }
+      
+      toast('Habit removed');
+    }
+
+    function renderManageHabitsArea(){
+      const area = document.getElementById('manageHabitsArea');
+      area.innerHTML = `
+        <div class="muted small" style="margin-bottom:12px">Edit or remove your tracked habits</div>
+        <div id="habitsManager">
+          ${state.habits.map(habit => `
+            <div class="habit" data-id="${habit.id}">
+              <div class="left">
+                <input type="text" value="${habit.name}" class="habit-name-input" style="max-width:200px" />
+              </div>
+              <button class="small danger remove-habit">Remove</button>
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top:16px">
+          <button onclick="saveHabitChanges()" class="small">Save Changes</button>
+        </div>
+      `;
+    }
+
+    function saveHabitChanges(){
+      // Get all habit name inputs and update the state
+      const inputs = document.querySelectorAll('.habit-name-input');
+      inputs.forEach(input => {
+        const habitId = input.closest('.habit').dataset.id;
+        const habit = state.habits.find(h => h.id === habitId);
+        if (habit) {
+          habit.name = input.value.trim();
+        }
+      });
+      
+      saveState();
+      renderHabits();
+      closeModal();
+      toast('Habits updated');
+    }
+
+    /*** ---- Themes ---- */
+    function renderThemesGrid(){
+      const grid = document.getElementById('themesGrid');
+      const themes = [
+        {id: 'default', name: 'Default', locked: false},
+        {id: 'dark', name: 'Dark', locked: !licenses.includes('theme:dark') && !licenses.includes('all')},
+        {id: 'zen', name: 'Zen', locked: !licenses.includes('all')},
+        {id: 'blue', name: 'Blue', locked: !licenses.includes('all')}
+      ];
+      
+      grid.innerHTML = themes.map(theme => `
+        <div class="theme-card ${theme.locked ? 'locked' : ''}" 
+             data-theme="${theme.id}" 
+             onclick="${theme.locked ? 'openPurchaseModal(\'theme:' + theme.id + '\')' : 'switchTheme(\'' + theme.id + '\')'}">
+          <div style="font-size:24px">${getThemeEmoji(theme.id)}</div>
+          <div>${theme.name}</div>
+        </div>
+      `).join('');
+    }
+
+    function getThemeEmoji(themeId){
+      switch(themeId){
+        case 'default': return '🌞';
+        case 'dark': return '🌙';
+        case 'zen': return '🍃';
+        case 'blue': return '💧';
+        default: return '🎨';
+      }
+    }
+
+    function themeGridHandler(e){
+      const themeCard = e.target.closest('.theme-card');
+      if (!themeCard) return;
+      
+      const themeId = themeCard.dataset.theme;
+      const isLocked = themeCard.classList.contains('locked');
+      
+      if (isLocked) {
+        openPurchaseModal('theme:' + themeId);
+      } else {
+        switchTheme(themeId);
+      }
+    }
+
+    function switchTheme(themeId){
+      state.theme = themeId;
+      saveState();
+      applyTheme(themeId);
+      renderThemesGrid();
+      toast(`Theme changed to ${themeId}`);
+    }
+
+    function applyTheme(themeId){
+      document.body.setAttribute('data-theme', themeId);
+    }
+
+    /*** ---- Purchase / Licensing ---- */
+    function openPurchaseModal(product){
+      const modal = document.getElementById('modalContent');
+      let title, description, price, action;
+      
+      if (product === 'theme:dark') {
+        title = 'Dark Theme';
+        description = 'Unlock the dark theme for easier nighttime journaling.';
+        price = '$2.99';
+        action = 'buyDarkTheme';
+      } else if (product === 'all') {
+        title = 'Premium Pack';
+        description = 'Get all themes and PDF export functionality.';
+        price = '$4.99';
+        action = 'buyAll';
+      } else if (product.startsWith('theme:')) {
+        const theme = product.split(':')[1];
+        title = `${theme.charAt(0).toUpperCase() + theme.slice(1)} Theme`;
+        description = `Unlock the ${theme} theme as part of the Premium Pack.`;
+        price = 'Part of Premium Pack';
+        action = 'buyAll';
+      }
+      
+      modal.innerHTML = `
+        <h3 style="margin-top:0">${title}</h3>
+        <p>${description}</p>
+        <div style="font-size:24px;font-weight:bold;margin:20px 0">${price}</div>
+        
+        <div style="display:flex;gap:8px;margin-top:20px">
+          <button onclick="closeModal()" class="small ghost">Cancel</button>
+          <button onclick="purchase('${product}')" class="small">Purchase</button>
+        </div>
+        
+        <div class="muted" style="margin-top:24px;font-size:13px">
+          Note: This is a demo. In a real app, you would integrate with a payment processor.
+        </div>
+      `;
+      
+      openModal();
+    }
+
+    function purchase(product){
+      // Simulate purchase - in a real app, this would call your payment API
+      if (product === 'theme:dark') {
+        licenses.push('theme:dark');
+      } else if (product === 'all') {
+        licenses = ['theme:dark', 'theme:zen', 'theme:blue', 'export:pdf', 'all'];
+      }
+      
+      localStorage.setItem(PURCHASE_KEY, JSON.stringify(licenses));
+      closeModal();
+      renderThemesGrid();
+      toast('Purchase complete! Theme unlocked.');
+    }
+
+    /*** ---- Calendar view ---- */
+    function renderCalendar(){
+      const container = document.getElementById('calendarContainer');
+      if (!container) return;
+      
+      const year = calendarDate.getFullYear();
+      const month = calendarDate.getMonth();
+      
+      // Get first day of month and total days
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const daysInMonth = lastDay.getDate();
+      
+      // Create calendar header with day names
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      let calendarHTML = `<div class="calendar-header">
+        <div>${calendarDate.toLocaleDateString(undefined, {month: 'long', year: 'numeric'})}</div>
+      </div>`;
+      
+      calendarHTML += '<div class="calendar">';
+      
+      // Add day names
+      dayNames.forEach(day => {
+        calendarHTML += `<div class="calendar-day-name">${day}</div>`;
+      });
+      
+      // Add empty cells for days before the first day of the month
+      for (let i = 0; i < firstDay.getDay(); i++) {
+        calendarHTML += '<div class="calendar-day"></div>';
+      }
+      
+      // Add cells for each day of the month
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      for (let day = 1; day <= daysInMonth; day++) {
+        const date = new Date(year, month, day);
+        const dateIso = isoDate(date);
+        const hasEntry = state.entries[dateIso] !== undefined;
+        const isToday = date.getTime() === today.getTime();
+        
+        calendarHTML += `
+          <div class="calendar-day ${hasEntry ? 'has-entry' : ''} ${isToday ? 'today' : ''}" 
+               onclick="loadEntry('${dateIso}'); showView('home');">
+            ${day}
+          </div>
+        `;
+      }
+      
+      calendarHTML += '</div>';
+      container.innerHTML = calendarHTML;
+    }
+
+    function navigateMonth(offset){
+      calendarDate.setMonth(calendarDate.getMonth() + offset);
+      renderCalendar();
+    }
+
+    /*** ---- Data management ---- */
+    function backupData(){
+      const dataStr = JSON.stringify(state, null, 2);
+      const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+      
+      const exportFileDefaultName = `mindfullog-backup-${isoDate(new Date())}.json`;
+      
+      const linkElement = document.createElement('a');
+      linkElement.setAttribute('href', dataUri);
+      linkElement.setAttribute('download', exportFileDefaultName);
+      linkElement.click();
+      
+      toast('Backup downloaded');
+    }
+
+    function exportTxt(){
+      let text = `# Mindful Log Export - ${new Date().toLocaleDateString()}\n\n`;
+      
+      Object.keys(state.entries)
+        .sort((a, b) => new Date(a) - new Date(b))
+        .forEach(date => {
+          const entry = state.entries[date];
+          text += `## ${asDisplayDate(date)}\n\n`;
+          text += `${entry.text || '(No entry)'}\n\n`;
+          
+          // Add habit completion status
+          const completedHabits = state.habits
+            .filter(habit => entry.habits && entry.habits[habit.id])
+            .map(habit => habit.name);
+            
+          if (completedHabits.length > 0) {
+            text += `Completed: ${completedHabits.join(', ')}\n\n`;
+          }
+          
+          text += '---\n\n';
+        });
+      
+      const dataUri = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
+      const exportFileDefaultName = `mindfullog-export-${isoDate(new Date())}.txt`;
+      
+      const linkElement = document.createElement('a');
+      linkElement.setAttribute('href', dataUri);
+      linkElement.setAttribute('download', exportFileDefaultName);
+      linkElement.click();
+      
+      toast('Text export downloaded');
+    }
+
+    function exportPdf(){
+      if (!licenses.includes('export:pdf') && !licenses.includes('all')) {
+        openPurchaseModal('all');
+        return;
+      }
+      
+      // In a real app, this would generate a PDF using a library like jsPDF
+      toast('PDF export would generate here with a proper library');
+    }
+
+    function clearAllData(){
+      if (!confirm('Are you sure? This will permanently delete all your journal entries and habits.')) {
+        return;
+      }
+      
+      if (!confirm('This cannot be undone. Please make sure you have a backup if needed.')) {
+        return;
+      }
+      
+      state = getDefaultState();
+      saveState();
+      loadEntry(isoDate(new Date()));
+      renderHabits();
+      renderArchiveList();
+      toast('All data cleared');
+    }
+
+    /*** ---- Navigation ---- */
+    function showView(viewName){
+      // Hide all views
+      document.querySelectorAll('[id^="view-"]').forEach(el => {
+        el.style.display = 'none';
+      });
+      
+      // Show selected view
+      document.getElementById(`view-${viewName}`).style.display = viewName === 'home' ? 'flex' : 'block';
+      
+      // Update nav buttons
+      document.querySelectorAll('.nav button').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.getElementById(`nav-${viewName}`).classList.add('active');
+      
+      // Special handling for certain views
+      if (viewName === 'settings') {
+        renderManageHabitsArea();
+      } else if (viewName === 'calendar') {
+        renderCalendar();
+      }
+    }
+
+    /*** ---- Modal helpers ---- */
+    function openModal(){
+      document.getElementById('modalBackdrop').style.display = 'flex';
+    }
+
+    function closeModal(){
+      document.getElementById('modalBackdrop').style.display = 'none';
+    }
+
+    /*** ---- PWA Installation ---- */
+    let deferredPrompt;
+    
+    function setupInstallPrompt(){
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('installBtn').style.display = 'block';
+      });
+      
+      document.getElementById('installBtn').addEventListener('click', installApp);
+    }
+
+    function installApp(){
+      if (!deferredPrompt) {
+        toast('App already installed');
+        return;
+      }
+      
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then((choiceResult) => {
+        if (choiceResult.outcome === 'accepted') {
+          toast('App installed successfully');
+        }
+        deferredPrompt = null;
+        document.getElementById('installBtn').style.display = 'none';
+      });
+    }
+
+    /*** ---- Service Worker Registration ---- */
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').then((registration) => {
+          console.log('SW registered: ', registration);
+        }).catch((registrationError) => {
+          console.log('SW registration failed: ', registrationError);
+        });
+      });
+    }
+
+    // Initialize the app
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
